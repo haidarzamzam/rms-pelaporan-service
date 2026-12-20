@@ -1,0 +1,131 @@
+[
+  {
+    "no": 1,
+    "scenario": "Mengirim laporan valid (AC, R. 203)",
+    "request": "POST /report-submissions",
+    "expectedStatus": 201,
+    "actualStatus": 201,
+    "actualMessage": "Laporan berhasil dikirim",
+    "passed": true,
+    "note": "ticketNo RMS-2612-0001, status DITERIMA"
+  },
+  {
+    "no": 2,
+    "scenario": "Mengirim laporan tanpa login (tanpa token)",
+    "request": "POST /report-submissions",
+    "expectedStatus": 401,
+    "actualStatus": 401,
+    "actualMessage": "Token tidak ditemukan, silakan login",
+    "passed": true
+  },
+  {
+    "no": 3,
+    "scenario": "Deskripsi, urgensi, dan foto tidak diisi",
+    "request": "POST /report-submissions",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "actualMessage": "Data laporan belum lengkap atau tidak valid",
+    "passed": true,
+    "note": "field ditandai: description, urgency, photoId"
+  },
+  {
+    "no": 4,
+    "scenario": "Deskripsi < 10 karakter, urgensi di luar pilihan, roomId negatif",
+    "request": "POST /report-submissions",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "actualMessage": "Data laporan belum lengkap atau tidak valid",
+    "passed": true,
+    "note": "roomId harus bilangan bulat positif; Deskripsi minimal 10 karakter; Urgensi harus MENGGANGGU atau TIDAK_MENGGANGGU"
+  },
+  {
+    "no": 5,
+    "scenario": "roomId tidak ada di data master lokasi",
+    "request": "POST /report-submissions",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "actualMessage": "Lokasi atau kategori tidak valid",
+    "passed": true,
+    "note": "Ruangan tidak ditemukan di data master"
+  },
+  {
+    "no": 6,
+    "scenario": "Pelapor lain melaporkan AC di R. 203 yang sudah dilaporkan",
+    "request": "POST /report-submissions",
+    "expectedStatus": 409,
+    "actualStatus": 409,
+    "actualMessage": "Kerusakan serupa sudah dilaporkan",
+    "passed": true,
+    "note": "laporan serupa: RMS-2612-0001"
+  },
+  {
+    "no": 7,
+    "scenario": "Memilih \"Tetap Kirim\" (confirmDuplicate = true)",
+    "request": "POST /report-submissions",
+    "expectedStatus": 201,
+    "actualStatus": 201,
+    "actualMessage": "Laporan berhasil dikirim",
+    "passed": true,
+    "note": "flags: POSSIBLE_DUPLICATE"
+  },
+  {
+    "no": 8,
+    "scenario": "Memilih \"Ikuti Laporan Ini\" pada laporan RMS-…-0001",
+    "request": "POST /reports/1/followers",
+    "expectedStatus": 201,
+    "actualStatus": 201,
+    "actualMessage": "Anda mengikuti laporan RMS-2612-0001",
+    "passed": true,
+    "note": "Anda mengikuti laporan RMS-2612-0001"
+  },
+  {
+    "no": 9,
+    "scenario": "photoId yang sudah dipakai laporan lain",
+    "request": "POST /report-submissions",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "actualMessage": "Foto bukti tidak valid",
+    "passed": true,
+    "note": "Foto sudah dipakai laporan lain, unggah foto baru"
+  },
+  {
+    "no": 10,
+    "scenario": "Unggah berkas PDF yang diberi nama .jpg",
+    "request": "POST /media/photos",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "actualMessage": "Format foto harus JPG atau PNG",
+    "passed": true,
+    "note": "Format foto harus JPG atau PNG"
+  },
+  {
+    "no": 11,
+    "scenario": "Unggah foto berukuran 2,1 MB",
+    "request": "POST /media/photos",
+    "expectedStatus": 413,
+    "actualStatus": 413,
+    "actualMessage": "Ukuran foto melebihi 2 MB",
+    "passed": true,
+    "note": "Ukuran foto melebihi 2 MB"
+  },
+  {
+    "no": 12,
+    "scenario": "Admin Sarpras mencoba membuat laporan",
+    "request": "POST /report-submissions",
+    "expectedStatus": 403,
+    "actualStatus": 403,
+    "actualMessage": "Anda tidak memiliki akses ke fitur ini",
+    "passed": true,
+    "note": "Anda tidak memiliki akses ke fitur ini"
+  },
+  {
+    "no": 13,
+    "scenario": "3 laporan dikirim bersamaan",
+    "request": "POST /report-submissions ×3",
+    "expectedStatus": 201,
+    "actualStatus": 201,
+    "actualMessage": "Laporan berhasil dikirim",
+    "passed": true,
+    "note": "tiket: RMS-2612-0004, RMS-2612-0003, RMS-2612-0005"
+  }
+]

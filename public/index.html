@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Masuk · Repair Management System</title>
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-hero">
+      <h1>Sistem Pelaporan Kerusakan Sarana &amp; Prasarana</h1>
+      <p>Departemen Sistem Informasi ITS</p>
+      <ul>
+        <li>Lapor kerusakan kurang dari 1 menit</li>
+        <li>Pantau status perbaikan secara real-time</li>
+        <li>Beri rating untuk hasil perbaikan</li>
+      </ul>
+    </div>
+    <form class="login-card" id="loginForm" novalidate>
+      <h1>Masuk ke akun Anda</h1>
+      <p class="muted">Gunakan akun civitas akademika ITS.</p>
+      <div class="alert alert-error" id="loginAlert"></div>
+      <div class="field" data-field="email">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" placeholder="nrp@student.its.ac.id" />
+        <div class="field-error"></div>
+      </div>
+      <div class="field" data-field="password">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" />
+        <div class="field-error"></div>
+      </div>
+      <button class="btn-primary" style="width:100%" id="loginBtn">Masuk</button>
+      <div class="demo">Akun demo: <b>6026261021@student.its.ac.id</b> / <b>password123</b></div>
+    </form>
+  </div>
+
+  <script src="/assets/api.js"></script>
+  <script>
+    if (Session.token) window.location.href = '/lapor.html';
+    const alertBox = document.getElementById('loginAlert');
+    if (new URLSearchParams(location.search).get('expired')) {
+      alertBox.textContent = 'Sesi berakhir, silakan login kembali.';
+      alertBox.classList.add('show');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.querySelectorAll('.field').forEach((f) => { f.classList.remove('has-error'); f.querySelector('.field-error').textContent = ''; });
+      alertBox.classList.remove('show');
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true; btn.textContent = 'Memproses…';
+      try {
+        const res = await apiCall('POST', '/auth/login', {
+          json: { email: document.getElementById('email').value, password: document.getElementById('password').value },
+        });
+        Session.save(res.data.token, res.data.user);          // SUKSES: simpan token, pindah halaman
+        window.location.href = '/lapor.html';
+      } catch (err) {                                        // GAGAL: tampilkan pesan dari server
+        alertBox.textContent = err.message;
+        alertBox.classList.add('show');
+        err.errors.forEach(({ field, message }) => {
+          const f = document.querySelector(`[data-field="${field}"]`);
+          if (f) { f.classList.add('has-error'); f.querySelector('.field-error').textContent = message; }
+        });
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk';
+      }
+    });
+  </script>
+</body>
+</html>

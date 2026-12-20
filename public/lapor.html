@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buat Laporan · Repair Management System</title>
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span>R</span>Repair MS</div>
+    <nav class="nav">
+      <a data-view="form" class="active">Buat Laporan</a>
+      <a data-view="history">Riwayat Laporan</a>
+      <a id="logout">Keluar</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Buat Laporan Kerusakan</h1><div class="muted" id="pageSub">Field bertanda * wajib diisi</div></div>
+      <div class="muted">Masuk sebagai <b id="userName"></b></div>
+    </div>
+
+    <!-- ============ VIEW: FORM BUAT LAPORAN ============ -->
+    <section id="view-form" class="card">
+      <div class="alert alert-error" id="formAlert"></div>
+      <div class="alert alert-success" id="formSuccess"></div>
+      <form id="reportForm" novalidate>
+        <div class="section-title"><b>1</b>Lokasi Kerusakan</div>
+        <div class="grid-3">
+          <div class="field"><label for="building">Gedung <span class="req">*</span></label><select id="building"></select></div>
+          <div class="field"><label for="floor">Lantai <span class="req">*</span></label><select id="floor" disabled></select></div>
+          <div class="field" data-field="roomId"><label for="room">Ruangan <span class="req">*</span></label><select id="room" disabled></select><div class="field-error"></div></div>
+        </div>
+        <hr />
+        <div class="section-title"><b>2</b>Detail Kerusakan</div>
+        <div class="field" data-field="categoryId"><label for="category">Kategori Kerusakan <span class="req">*</span></label><select id="category"></select><div class="field-error"></div></div>
+        <div class="field" data-field="description">
+          <label for="description">Deskripsi Kerusakan <span class="req">*</span></label>
+          <textarea id="description" maxlength="500" placeholder="Ceritakan kondisi kerusakan secara singkat dan jelas"></textarea>
+          <div class="hint"><span id="descCount">0</span>/500 karakter, minimal 10</div><div class="field-error"></div>
+        </div>
+        <div class="field" data-field="urgency">
+          <label>Tingkat Urgensi <span class="req">*</span></label>
+          <div class="radio-cards">
+            <label><input type="radio" name="urgency" value="MENGGANGGU" />Mengganggu aktivitas</label>
+            <label><input type="radio" name="urgency" value="TIDAK_MENGGANGGU" />Tidak mengganggu</label>
+          </div><div class="field-error"></div>
+        </div>
+        <hr />
+        <div class="section-title"><b>3</b>Foto Bukti</div>
+        <div class="field" data-field="photoId">
+          <label class="dropzone" for="photo">Klik untuk memilih foto<br /><small>JPG/PNG, maksimal 2 MB</small></label>
+          <input id="photo" type="file" accept="image/jpeg,image/png" class="hidden" />
+          <div class="preview hidden" id="preview"><img id="previewImg" alt="" /><div><b id="previewName"></b><div class="hint" id="previewInfo"></div></div></div>
+          <div class="field-error"></div>
+        </div>
+        <div class="actions">
+          <button type="reset" class="btn-ghost">Batal</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Kirim Laporan</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ VIEW: TANDA TERIMA ============ -->
+    <section id="view-receipt" class="card hidden">
+      <div class="receipt">
+        <h2>Laporan berhasil dikirim</h2>
+        <p class="muted">Simpan nomor tiket berikut untuk melacak laporan Anda.</p>
+        <div class="ticket"><small class="muted">NOMOR TIKET</small><strong id="rTicket"></strong>
+          <button class="btn-outline" id="copyTicket" style="margin-top:8px">Salin nomor tiket</button></div>
+        <div class="kv">
+          <div><span class="muted">Waktu pelaporan</span><b id="rTime"></b></div>
+          <div><span class="muted">Lokasi</span><b id="rLocation"></b></div>
+          <div><span class="muted">Kategori</span><b id="rCategory"></b></div>
+          <div><span class="muted">Status awal</span><span class="badge DITERIMA" id="rStatus"></span></div>
+          <div id="rFlagRow" class="hidden"><span class="muted">Penanda</span><span class="badge flag">Kemungkinan Duplikat</span></div>
+        </div>
+        <div class="actions" style="justify-content:center;margin-top:20px">
+          <button class="btn-outline" id="newReport">Buat Laporan Lain</button>
+          <button class="btn-primary" id="toHistory">Lihat Riwayat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: RIWAYAT ============ -->
+    <section id="view-history" class="card hidden">
+      <table><thead><tr><th>No. Tiket</th><th>Tanggal</th><th>Lokasi</th><th>Kategori</th><th>Status</th></tr></thead>
+        <tbody id="historyBody"></tbody></table>
+      <p class="muted hidden" id="historyEmpty">Belum ada laporan yang dibuat.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ============ DIALOG LAPORAN SERUPA (respons 409) ============ -->
+<div class="modal-backdrop" id="similarModal">
+  <div class="modal">
+    <h2>Kerusakan serupa sudah dilaporkan</h2>
+    <p class="muted">Laporan aktif dengan ruangan dan kategori yang sama sudah ada. Anda bisa mengikuti laporan tersebut agar ikut menerima notifikasi.</p>
+    <div class="similar-item" id="similarInfo"></div>
+    <div class="actions">
+      <button class="btn-outline" id="forceSubmit">Tetap Kirim</button>
+      <button class="btn-primary" id="followReport">Ikuti Laporan Ini</button>
+    </div>
+    <p class="hint">"Tetap Kirim" membuat laporan baru bertanda "Kemungkinan Duplikat" untuk diperiksa Admin Sarpras.</p>
+  </div>
+</div>
+
+<script src="/assets/api.js"></script>
+<script src="/assets/lapor.js"></script>
+</body>
+</html>
